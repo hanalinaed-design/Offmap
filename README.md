@@ -3,6 +3,8 @@
 **여행지 연구 걱정 더 이상 NO!!** — 광고 없는 현지인의 숨은 장소. 여행 준비는 10분이면 충분해요.
 Hidden local places, no ads. Plan your trip in 10 minutes.
 
+**사이트: https://hanalinaed-design.github.io/Offmap/**
+
 휴대폰과 컴퓨터에서 모두 쓰는 웹앱입니다. 빌드 과정 없이 파일을 고치고 커밋하면 1~2분 뒤 사이트에 반영돼요.
 
 ## 파일 구조
