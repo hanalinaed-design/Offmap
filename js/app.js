@@ -114,6 +114,10 @@ feed:'<rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="curren
 map:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 x:'<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 down:'<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+list:'<path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="4.6" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.6" cy="12" r="1.3" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.3" fill="currentColor"/>',
+gear:'<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+chev:'<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+clock:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 spark:'<path d="M12 3.5c.7 4.4 2.2 6.4 7 8.5-4.8 2.1-6.3 4.1-7 8.5-.7-4.4-2.2-6.4-7-8.5 4.8-2.1 6.3-4.1 7-8.5z" fill="currentColor"/>'};
 const ic=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const BR=()=>S.lang==='ko'?`<span class="wm">골목</span><span class="bsub">off map</span>`:`<span class="wm">Offmap</span>`;
@@ -182,7 +186,7 @@ function burst(el){const h=document.createElement('span');h.className='burst';h.
 /* ---------- sheets ---------- */
 function openSheet(kind,v){SHEET={kind,v};renderSheet();document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on')}
 function closeSheet(){SHEET=null;document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
-function renderSheet(keep){const el=document.getElementById('sheet');const top=el.scrollTop;el.innerHTML=SHEET.kind==='place'?sPlace(SHEET.v):SHEET.kind==='buy'?sBuy():SHEET.kind==='report'?sReport(SHEET.v):SHEET.kind==='cities'?sCities():sLang();if(keep)el.scrollTop=top}
+function renderSheet(keep){const el=document.getElementById('sheet');const top=el.scrollTop;el.innerHTML=SHEET.kind==='place'?sPlace(SHEET.v):SHEET.kind==='buy'?sBuy():SHEET.kind==='report'?sReport(SHEET.v):SHEET.kind==='cities'?sCities():SHEET.kind==='settings'?sSettings():sLang();if(keep)el.scrollTop=top}
 function sCities(){return `<div class="sh" style="padding-top:20px"><div class="row" style="justify-content:space-between"><h2>${t('cities')}</h2><button class="x" style="position:static" data-a="close" aria-label="${t('close')}">${ic('x')}</button></div><div class="clist">${Object.keys(CITY).map(c=>{const f=PL.find(p=>p.c===c&&p.photo)||PL.find(p=>p.c===c);return `<button class="cit${c===S.city?' on':''}" data-a="city" data-v="${c}">${f?media(f,240):''}<span><b>${esc(cn(c))}</b><span>${t('places_n',PL.filter(p=>p.c===c).length)}</span></span></button>`}).join('')}</div></div>`}
 function qaHTML(p,show){const hrs=p.h?pick(p.h):'';return `<div class="q w"><b>${t('what')}</b>${esc(show[0])}</div><div class="q"><b>${t('how')}</b>${esc(show[1])}</div><div class="q"><b>${t('when')}</b>${t('best')}: ${t(p.slot)}${hrs?`<br>${esc(hrs)}`:''}</div><div class="q"><b>${t('cost')}</b>${esc(pick(p.p))}<br>~${p.dur} ${t('min')}</div><div class="q w note-q"><b>${t('tip')}</b>${esc(show[2])}</div>`}
 function sPlace(id){const p=PM[id];if(!p)return '';const {st,R,H}=stats();const s=st[id];const c=txt(p);const tr=TR['p:'+id+':'+S.lang];const show=tr||c;const sv=S.saved.includes(id);
@@ -214,15 +218,20 @@ function sLang(){return `<div class="sh" style="padding-top:20px"><div class="ro
 
 /* ---------- write ---------- */
 let WC=null,WP=null;
-function vWrite(){const c=WC||S.city;const L=PL.filter(p=>p.c===c);const wp=WP||(L[0]&&L[0].id);return `<div class="two"><form class="glass pan" id="wf"><h2>${t('w_t')}</h2><span class="mut">${t('w_sub')}</span>
-<label class="f">${t('city')}<select id="wc">${Object.keys(CITY).map(k=>`<option value="${k}"${k===c?' selected':''}>${esc(cn(k))}</option>`).join('')}</select></label>
-<label class="f">${t('place')}<select id="wp">${L.map(p=>`<option value="${p.id}"${p.id===wp?' selected':''}>${esc(p.name)} · ${esc(pick(p.area))}</option>`).join('')}<option value="new"${wp==='new'?' selected':''}>${t('newp')}</option></select></label>
-<div id="wnew" class="${wp==='new'?'':'hide'}" style="display:grid;gap:12px"><label class="f">${t('pname')}<input class="in" id="wn" maxlength="80"></label><label class="f">${t('parea')}<input class="in" id="wa" maxlength="60"></label></div>
-<label class="f">${t('note')}<textarea id="wt" maxlength="800" placeholder="${t('note_ph')}"></textarea></label>
-<div class="f" style="display:grid;gap:6px;font-weight:600;font-size:14px">${t('vt')}<div class="row">${TAGS.map(g=>`<label class="chip"><input type="checkbox" name="wtag" value="${g}" style="accent-color:var(--acc)">${t(g)}</label>`).join('')}</div></div>
-<label class="f">${t('rc')}<input class="in" type="file" id="wr" accept="image/*"><span class="small mut" style="font-weight:400">${t('rc_h')}</span></label>
-<button class="btn">${t('post')}</button></form>
-<div class="glass pan"><h2>${t('notes')}</h2>${myNotes().slice(0,6).map(r=>`<div class="rv"><b>${esc(r.pid.startsWith('new:')?r.newName:(PM[r.pid]||{}).name)}</b><span>${esc(r.text)}</span><span class="small mut">${new Date(r.ts).toLocaleDateString(S.lang)}${r.receipt?' · '+t('receipt'):''}</span></div>`).join('')||`<p class="mut">${t('no_notes')}</p>`}</div></div>`}
+function vWrite(){const c=WC||S.city;const L=PL.filter(p=>p.c===c);const wp=WP||(L[0]&&L[0].id);const mine=myNotes();const cur=PM[wp];
+return `<div class="pg"><form id="wf" class="compose"><header class="pghead"><h1>${t('write')}</h1><span class="sp"></span><button class="lnk acc" type="submit">${t('postnow')}</button></header>
+<div class="cmp-top"><span class="th">${cur?media(cur,200):''}</span><div><b>${t('w_t')}</b><span class="small mut">${t('w_sub')}</span></div></div>
+<textarea id="wt" class="bare" maxlength="800" placeholder="${esc(t('note_ph'))}" aria-label="${esc(t('note'))}"></textarea>
+<label class="frow"><span>${t('city')}</span><select id="wc">${Object.keys(CITY).map(k=>`<option value="${k}"${k===c?' selected':''}>${esc(cn(k))}</option>`).join('')}</select></label>
+<label class="frow"><span>${t('place')}</span><select id="wp">${L.map(p=>`<option value="${p.id}"${p.id===wp?' selected':''}>${esc(p.name)}</option>`).join('')}<option value="new"${wp==='new'?' selected':''}>${t('newp')}</option></select></label>
+<div id="wnew" class="${wp==='new'?'':'hide'}"><label class="frow"><span>${t('pname')}</span><input id="wn" maxlength="80"></label><label class="frow"><span>${t('parea')}</span><input id="wa" maxlength="60"></label></div>
+<div class="frow col"><span>${t('vt')}</span><div class="toggles">${TAGS.map(g=>`<label><input type="checkbox" name="wtag" value="${g}"><span>${t(g)}</span></label>`).join('')}</div></div>
+<label class="frow file"><span>${t('rc')}<small>${t('rc_h')}</small></span><span class="fbtn" id="wrn">${t('choose')}</span><input type="file" id="wr" accept="image/*" class="vh"></label>
+<div class="pad"><button class="btn wide">${t('post')}</button></div></form>
+<h2 class="sec">${t('notes')}<span class="mut">${mine.length}</span></h2>
+<div class="list">${mine.slice(0,10).map(noteRow).join('')||`<p class="emptyline">${t('no_notes')}</p>`}</div></div>`}
+function noteRow(r){const isNew=String(r.pid).startsWith('new:');const p=PM[r.pid];
+return `<div class="li"${p?` data-a="open" data-v="${p.id}" role="button" tabindex="0"`:''}><span class="th">${p?media(p,160):''}</span><div><b>${esc(isNew?r.newName:(p||{}).name||'')}</b><p>${esc(r.text)}</p><span class="small mut">${new Date(r.ts).toLocaleDateString(S.lang)}${r.receipt?' · '+t('receipt'):''}${isNew?' · '+t('pend'):''}</span></div></div>`}
 function myNotes(){if(DB&&UID){const d=REM.rev[UID];return (d&&Array.isArray(d.items)?d.items:[]).slice().reverse()}return S.mine.slice().reverse()}
 async function submitWrite(){const pid=document.getElementById('wp').value;const text=document.getElementById('wt').value.trim();if(text.length<20){toast(t('need'));return}
 const tags=[...document.querySelectorAll('input[name=wtag]:checked')].map(i=>i.value);const rc=document.getElementById('wr').files.length>0;
@@ -235,41 +244,55 @@ addPts(2,'h_note');if(rc)addPts(1,'h_rc');toast(t('posted',rc?3:2));WP=null;rend
 /* ---------- course ---------- */
 let CC=null,AIC={},CV='sched',CSTOPS=[],CCITY='',CSRC='saved';
 function vCourse(){const saved=S.saved.map(id=>PM[id]).filter(Boolean);const cities=[...new Set(saved.map(p=>p.c))];const tour=TOURZ.find(x=>x.id===CSRC);
-const src=`<b class="small">${t('tours')}</b><div class="scrollx"><button class="chip${!tour?' on':''}" data-a="csrc" data-v="saved">${t('mysaves')} · ${saved.length}</button>${TOURZ.map(x=>`<button class="chip${tour&&tour.id===x.id?' on':''}" data-a="csrc" data-v="${x.id}">${esc(pick(x.n))}</button>`).join('')}</div>`;
-let c,stops,ai=null,head;
-if(tour){c='seoul';let [h,m]=tour.at.split(':').map(Number),at=h*60+m;stops=tour.ids.map(id=>PM[id]).filter(Boolean).map(p=>{const tm=String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0');at+=p.dur+15;return {p,tm}});head=`<span class="small mut">${t('tour_l')} · ${esc(pick(tour.note))}</span>`}
-else{if(!saved.length)return `<div class="two"><div class="glass pan"><h2>${t('c_t')}</h2>${src}<p>${t('c_empty')}</p><div><a class="btn" href="#explore">${t('explore')}</a></div></div>${ads()}</div>`;
+const sw=`<div class="vmsw" role="tablist">${[['sched','list'],['map','map']].map(([k,i])=>`<button class="${CV===k?'on':''}" data-a="cv" data-v="${k}" aria-label="${t(k)}" title="${t(k)}">${ic(i,18)}</button>`).join('')}</div>`;
+const src=`<nav class="tabrow scrollx"><button class="tx${!tour?' on':''}" data-a="csrc" data-v="saved">${t('mysaves')} <span class="mut">${saved.length}</span></button>${TOURZ.map(x=>`<button class="tx${tour&&tour.id===x.id?' on':''}" data-a="csrc" data-v="${x.id}">${esc(pick(x.n))}</button>`).join('')}</nav>`;
+let c,stops,ai=null,sub,cityrow='';
+if(tour){c='seoul';let [h,m]=tour.at.split(':').map(Number),at=h*60+m;stops=tour.ids.map(id=>PM[id]).filter(Boolean).map(p=>{const tm=String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0');at+=p.dur+15;return {p,tm}});sub=`${t('tour_l')} · ${esc(pick(tour.note))}`}
+else{if(!saved.length)return `<div class="pg"><header class="pghead"><h1>${t('course')}</h1></header>${src}<div class="empty">${ic('heartO',40)}<h2>${t('c_t')}</h2><p class="mut">${t('c_empty')}</p><a class="btn" href="#explore">${t('explore')}</a></div>${ads()}</div>`;
 c=cities.includes(CC)?CC:cities[0];const L=saved.filter(p=>p.c===c);ai=AIC[c+':'+S.lang];
 if(ai)stops=ai.stops.map(s=>({p:PM[s.id],tm:s.time,note:s.note})).filter(s=>s.p&&s.p.c===c);
 else{L.sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||a.x-b.x);let mins=0;stops=L.map(p=>{let [h,m]=SLOT_T[p.slot].split(':').map(Number);let at=h*60+m;if(at<mins)at=mins;mins=at+p.dur+30;return {p,tm:String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0')}})}
-head=`<div class="scrollx">${cities.map(k=>`<button class="chip${k===c?' on':''}" data-a="cc" data-v="${k}">${esc(cn(k))}</button>`).join('')}</div>`}
+sub=ai?esc(ai.summary||t('ai_found')):t('c_auto');
+if(cities.length>1)cityrow=`<nav class="tabrow scrollx sm">${cities.map(k=>`<button class="tx${k===c?' on':''}" data-a="cc" data-v="${k}">${esc(cn(k))}</button>`).join('')}</nav>`}
 CSTOPS=stops.map(x=>x.p);CCITY=c;
 const route=stops.length>1?`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(stops[0].p.loc+' '+cn(c))}&destination=${encodeURIComponent(stops[stops.length-1].p.loc+' '+cn(c))}${stops.length>2?'&waypoints='+encodeURIComponent(stops.slice(1,-1).map(s=>s.p.loc+' '+cn(c)).join('|')):''}`:'';
 const allSaved=tour&&tour.ids.every(id=>S.saved.includes(id));
-return `<div class="two"><div class="glass pan"><div class="row" style="justify-content:space-between"><h2>${tour?esc(pick(tour.n)):t('c_t')}</h2><span class="mut">${stops.length} ${t('stops')}</span></div>
-${src}${head}
-<div class="seg" style="justify-self:start">${[['sched','sched'],['map','map']].map(([k,l])=>`<button class="${CV===k?'on':''}" data-a="cv" data-v="${k}">${t(l)}</button>`).join('')}</div>
-<span class="small mut">${CV==='map'?t('order'):ai?esc(ai.summary||t('ai_found')):tour?'':t('c_auto')}</span>
-${CV==='map'?'<div class="fig" style="border-radius:20px;background:var(--gl);border:1px solid var(--ln);min-height:360px"><svg id="cmap"></svg></div>':''}
-<div class="tl">${stops.map((s,i)=>`<div class="st"><span class="tm">${CV==='map'?`<span class="num" style="vertical-align:middle;margin-right:6px">${i+1}</span>`:''}${esc(s.tm)}</span><div style="display:grid;gap:4px"><button data-a="open" data-v="${s.p.id}" style="all:unset;cursor:pointer"><h3>${esc(s.p.name)}</h3></button><span class="small mut">${esc(pick(s.p.area))} · ${t(s.p.cat)} · ~${s.p.dur} ${t('min')}</span>${s.note?`<span>${esc(s.note)}</span>`:''}</div></div>`).join('')}</div>
-<div class="row">${route?`<a class="btn" href="${route}" target="_blank" rel="noopener">${t('c_route')}</a>`:''}${tour?`<button class="btn gh" data-a="saveall" data-v="${tour.id}"${allSaved?' disabled':''}>${ic(allSaved?'heart':'heartO',16)}${allSaved?t('saved'):t('saveall')}</button>`:`<button class="btn gh ai" data-a="aicourse" data-v="${c}">${ic('spark',16)}${t('c_ai')}</button>${ai?`<button class="btn gh" data-a="aiclear" data-v="${c}">${t('clear')}</button>`:''}`}</div></div>${ads()}</div>`}
-function ads(){return `<div class="glass pan"><span class="small mut">${t('ad')}</span>${ADS.map(a=>`<div class="rv"><b>${t(a.k)}</b><span class="small mut">${a.p} · ${t('sample_ad')}</span></div>`).join('')}</div>`}
+const total=stops.reduce((n,s)=>n+s.p.dur,0);
+return `<div class="pg"><header class="pghead"><h1>${t('course')}</h1><span class="sp"></span>${sw}</header>
+${src}${cityrow}
+<div class="dayhead"><h2>${tour?esc(pick(tour.n)):esc(cn(c))}</h2><span class="mut small">${stops.length} ${t('stops')} · ~${Math.round(total/6)/10}h</span><p class="small mut">${CV==='map'?t('order'):sub}</p></div>
+${CV==='map'?'<div class="cmapbox"><svg id="cmap"></svg></div>':''}
+<ol class="itin">${stops.map((s,i)=>`<li><button data-a="open" data-v="${s.p.id}"><span class="tm">${esc(s.tm)}</span><span class="dot">${i+1}</span><span class="th">${media(s.p,160)}</span><span class="nm"><b>${esc(s.p.name)}</b><span class="small mut">${esc(pick(s.p.area))} · ${t(s.p.cat)} · ~${s.p.dur} ${t('min')}</span>${s.note?`<span class="small">${esc(s.note)}</span>`:''}</span><span class="chev">${ic('chev',16)}</span></button></li>`).join('')}</ol>
+<div class="pad acts">${route?`<a class="btn wide" href="${route}" target="_blank" rel="noopener">${ic('pin',18)}${t('c_route')}</a>`:''}${tour?`<button class="btn gh wide" data-a="saveall" data-v="${tour.id}"${allSaved?' disabled':''}>${ic(allSaved?'heart':'heartO',16)}${allSaved?t('saved'):t('saveall')}</button>`:`<div class="row center"><button class="lnk ai" data-a="aicourse" data-v="${c}">${ic('spark',14)} ${t('c_ai')}</button>${ai?`<button class="lnk" data-a="aiclear" data-v="${c}">${t('clear')}</button>`:''}</div>`}</div>
+${ads()}</div>`}
+function ads(){return `<div class="adline"><span class="small mut">${t('ad')}</span>${ADS.map(a=>`<div><b>${t(a.k)}</b><span class="small mut">${a.p} · ${t('sample_ad')}</span></div>`).join('')}</div>`}
 
 /* ---------- me ---------- */
+let MT='saved';
 function vMe(){const mine=myNotes();const rcN=mine.filter(r=>r.receipt).length;const nm=S.name||(ME&&ME.name)||t('traveler');
 const B=[['b_first',mine.length>=1],['b_guide',mine.length>=5],['b_rc',rcN>=3],['b_cur',S.saved.length>=10]];
-const sug=mine.filter(r=>String(r.pid).startsWith('new:'));
-return `<div class="two"><div style="display:grid;gap:16px;align-content:start">
-<div class="glass pan"><div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(nm.slice(0,1).toUpperCase())}</span><div><h2>${esc(nm)}</h2><span class="small mut">${!S.joined?t('guest_m'):DB&&UID?t('sync_on'):t('sync_off')}</span></div></div>${!S.joined?`<button class="btn" data-a="join">${t('join')}</button>`:''}${Backend.configured?(UID?`<button class="btn gh" data-a="signout">${t('signout')}</button>`:`<button class="btn" data-a="signin">${GLOGO}${t('google_in')}</button>`):''}
-<label class="f">${t('home')}<select id="home"><option value="">${t('none')}</option>${Object.keys(CITY).map(k=>`<option value="${k}"${S.home===k?' selected':''}>${esc(cn(k))}</option>`).join('')}</select><span class="small mut" style="font-weight:400">${t('home_h')}</span></label></div>
-<div class="glass pan"><span class="mut">${t('bal')}</span><span class="big">${S.joined?S.points:0}P</span>${S.plan.unlock==='pass'&&S.pass>Date.now()?`<span class="tg a">${t('pass_on')}</span>`:''}<div class="row"><button class="btn" data-a="buy">${t('buy')}</button><a class="btn gh" href="#write">${t('write')} +2P</a></div>
-<h3>${t('hist')}</h3><div class="hist">${S.hist.slice(0,12).map(h=>`<span>${t(h.k)} <span class="small mut">${new Date(h.ts).toLocaleDateString(S.lang)}</span></span><span>${h.n>0?'+':''}${h.n}P</span>`).join('')}</div></div></div>
-<div style="display:grid;gap:16px;align-content:start"><div class="glass pan"><h2>${t('badges')}</h2><div class="bdg">${B.map(([k,on])=>`<div class="bd${on?'':' off'}">${ic('spark',22)}${t(k)}</div>`).join('')}</div></div>
-${sug.length?`<div class="glass pan"><h2>${t('sugg')}</h2>${sug.map(r=>`<div class="rv"><b>${esc(r.newName)}</b><span class="small mut">${esc(cn(r.pid.slice(4))||'')} ${esc(r.newArea||'')} · ${t('pend')}</span></div>`).join('')}</div>`:''}
-<div class="glass pan"><h2>${t('set')}</h2><b class="small">${t('lang')}</b><div class="row">${LANGS.map(l=>`<button class="chip${l===S.lang?' on':''}" data-a="lang" data-v="${l}">${LNAME[l]}</button>`).join('')}</div>
-<b class="small">${t('lay')}</b><div class="seg">${[['feed','A'],['map','B'],['grid','C']].map(([k,l])=>`<button class="${S.plan.layout===k?'on':''}" data-a="plan" data-v="layout:${k}">${l} · ${t(k)}</button>`).join('')}</div>
-<b class="small">${t('um')}</b><div class="seg" style="flex-wrap:wrap">${[['points','um_p'],['pass','um_s'],['delay','um_d']].map(([k,l])=>`<button class="${S.plan.unlock===k?'on':''}" data-a="plan" data-v="unlock:${k}">${t(l)}</button>`).join('')}</div>
-<div><button class="btn gh" data-a="reset">${t('reset')}</button></div></div></div></div>`}
+const saved=S.saved.map(id=>PM[id]).filter(Boolean);const pts=S.joined?S.points:0;
+const status=!S.joined?t('guest_m'):DB&&UID?t('sync_on'):t('sync_off');
+const tabs=[['saved','grid'],['notes','chat'],['badges','spark'],['hist','clock']];
+let body;
+if(MT==='notes')body=`<div class="list">${mine.map(noteRow).join('')||`<div class="empty sm"><p class="mut">${t('no_notes')}</p><a class="btn" href="#write">${t('write')}</a></div>`}</div>`;
+else if(MT==='badges')body=`<div class="list">${B.map(([k,on])=>`<div class="li bdrow${on?'':' off'}"><span class="bico">${ic('spark',20)}</span><div><b>${t(k)}</b><span class="small mut">${on?'✓':t('locked_b')}</span></div></div>`).join('')}</div>`;
+else if(MT==='hist')body=`<div class="list">${S.hist.slice(0,30).map(h=>`<div class="li hrow"><div><b>${t(h.k)}</b><span class="small mut">${new Date(h.ts).toLocaleDateString(S.lang)}</span></div><span class="amt${h.n>0?' up':''}">${h.n>0?'+':''}${h.n}P</span></div>`).join('')||`<p class="emptyline">—</p>`}</div>`;
+else{const {st}=stats();body=saved.length?`<div class="tiles">${saved.map(p=>tile(p,st)).join('')}</div>`:`<div class="empty sm">${ic('heartO',32)}<p class="mut">${t('c_empty')}</p><a class="btn" href="#explore">${t('explore')}</a></div>`}
+return `<div class="pg"><header class="pghead"><h1>${esc(nm)}</h1><span class="sp"></span><button class="ib" data-a="settings" aria-label="${t('set')}">${ic('gear',22)}</button></header>
+<div class="prof"><span class="avatar">${esc(nm.slice(0,1).toUpperCase())}</span><div class="stats">
+<button data-a="buy"><b>${pts}</b><span>${t('bal')}</span></button><button data-a="mt" data-v="notes"><b>${mine.length}</b><span>${t('notes')}</span></button><button data-a="mt" data-v="saved"><b>${saved.length}</b><span>${t('saved')}</span></button></div></div>
+<div class="bio"><span>${status}</span>${S.home?`<span>${ic('pin',13)} ${esc(cn(S.home))}</span>`:''}${S.plan.unlock==='pass'&&S.pass>Date.now()?`<span class="acc">${t('pass_on')}</span>`:''}</div>
+<div class="pad two-b">${!S.joined?`<button class="btn" data-a="join">${t('join')}</button>`:`<button class="btn" data-a="buy">${t('buy')}</button>`}<a class="btn gh" href="#write">${t('write')} +2P</a></div>
+${Backend.configured&&!UID?`<div class="pad"><button class="btn gh wide" data-a="signin">${t('google_in')}</button></div>`:''}
+<nav class="mtabs">${tabs.map(([k,i])=>`<button class="${MT===k?'on':''}" data-a="mt" data-v="${k}" aria-label="${t(k)}" title="${t(k)}">${ic(i,22)}</button>`).join('')}</nav>
+${body}</div>`}
+function sSettings(){return `<div class="sh set"><div class="row" style="justify-content:space-between"><h2>${t('set')}</h2><button class="x" style="position:static" data-a="close" aria-label="${t('close')}">${ic('x')}</button></div>
+<div class="grp"><span class="gl">${t('lang')}</span><div class="seg wrap">${LANGS.map(l=>`<button class="${l===S.lang?'on':''}" data-a="lang" data-v="${l}">${LNAME[l]}</button>`).join('')}</div></div>
+<div class="grp"><span class="gl">${t('home')}</span><select id="home"><option value="">${t('none')}</option>${Object.keys(CITY).map(k=>`<option value="${k}"${S.home===k?' selected':''}>${esc(cn(k))}</option>`).join('')}</select><span class="small mut">${t('home_h')}</span></div>
+<div class="grp"><span class="gl">${t('lay')}</span><div class="seg">${[['feed','A'],['map','B'],['grid','C']].map(([k,l])=>`<button class="${S.plan.layout===k?'on':''}" data-a="plan" data-v="layout:${k}">${l} · ${t(k)}</button>`).join('')}</div></div>
+<div class="grp"><span class="gl">${t('um')}</span><div class="seg wrap">${[['points','um_p'],['pass','um_s'],['delay','um_d']].map(([k,l])=>`<button class="${S.plan.unlock===k?'on':''}" data-a="plan" data-v="unlock:${k}">${t(l)}</button>`).join('')}</div></div>
+<div class="grp">${Backend.configured?(UID?`<button class="btn gh wide" data-a="signout">${t('signout')}</button>`:`<button class="btn gh wide" data-a="signin">${t('google_in')}</button>`):''}<button class="lnk danger" data-a="reset">${t('reset')}</button></div></div>`}
 
 /* ---------- onboarding ---------- */
 function onb(){const o=document.getElementById('onb');if(S.onb){o.innerHTML='';return}const nm=ME&&ME.name;const p=PM.naksan;
@@ -331,6 +354,8 @@ if(a==='plan'){const [k,val]=v.split(':');S.plan[k]=val;if(k==='layout')VM=val;s
 if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}S=Object.assign({},DEF,{lang:S.lang,hist:[],unlocked:{},saved:[],helped:[],mine:[],plan:{layout:'feed',unlock:'points'}});VM='feed';save();closeSheet();render();return}
 if(a==='cc'){CC=v;render();return}
 if(a==='cv'){CV=v;render();return}
+if(a==='mt'){MT=v;render();return}
+if(a==='settings'){openSheet('settings');return}
 if(a==='csrc'){CSRC=v;render();return}
 if(a==='tour'){CSRC=v;closeSheet();location.hash='course';render();return}
 if(a==='saveall'){const tr=TOURZ.find(x=>x.id===v);if(tr){for(const id of tr.ids)if(!S.saved.includes(id))S.saved.push(id);save();if(DB&&UID){REM.save[UID]={pids:S.saved.slice()};pushDoc('saves/'+UID,{pids:S.saved.slice()})}toast(t('saved'))}render();return}
@@ -344,7 +369,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.
 function focusQ(){const qs=[...document.querySelectorAll('.qin')].filter(i=>i.offsetParent!==null);const q=qs[0];if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(x){}}}
 let qt;document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('qin')||e.isComposing)return;const v=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{Q=v.trim();AIIDS=null;if(!Q)SO=true;render();focusQ()},v?300:0)});
 document.addEventListener('compositionend',e=>{if(e.target.classList&&e.target.classList.contains('qin'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='onblang'){S.lang=e.target.value;LI=LANGS.indexOf(S.lang);save();render();return}if(id==='wc'){WC=e.target.value;WP=null;render()}else if(id==='wp'){WP=e.target.value;document.getElementById('wnew').classList.toggle('hide',WP!=='new')}else if(id==='home'){S.home=e.target.value;save();if(DB&&UID&&REM.rev[UID]){const items=REM.rev[UID].items||[];pushDoc('reviews/'+UID,{home:S.home,items})}render()}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='onblang'){S.lang=e.target.value;LI=LANGS.indexOf(S.lang);save();render();return}if(id==='wc'){WC=e.target.value;WP=null;render()}else if(id==='wp'){WP=e.target.value;document.getElementById('wnew').classList.toggle('hide',WP!=='new')}else if(id==='wr'){const f=e.target.files[0];const n=document.getElementById('wrn');if(n){n.textContent=f?f.name:t('choose');n.classList.toggle('on',!!f)}}else if(id==='home'){S.home=e.target.value;save();if(DB&&UID&&REM.rev[UID]){const items=REM.rev[UID].items||[];pushDoc('reviews/'+UID,{home:S.home,items})}render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(SHEET)closeSheet();else if(SO){SO=false;render()}}
 const f=document.getElementById('feed');if(f&&!SHEET&&view()==='explore'&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='j'||e.key==='k')){e.preventDefault();f.scrollBy({top:(e.key==='ArrowDown'||e.key==='j'?1:-1)*f.clientHeight,behavior:'smooth'})}});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);SO=false;render()});
