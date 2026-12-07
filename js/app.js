@@ -2,6 +2,21 @@
 {
 const PL=PLACES.map(p=>({id:p.id,c:p.city,cat:p.category,slot:p.bestTime,area:[p.area.ko,p.area.en],name:p.name,loc:p.localName,x:p.map.x,y:p.map.y,seed:p.curatorScore||0,tags:p.tags||[],dur:p.minutes||60,h:p.hours?[p.hours.ko,p.hours.en]:null,p:[p.cost.ko,p.cost.en],ko:[p.ko.about,p.ko.howToGo,p.ko.tip],en:[p.en.about,p.en.howToGo,p.en.tip]}));
 const PM=Object.fromEntries(PL.map(p=>[p.id,p]));
+const HT=Object.fromEntries(HASHTAGS.map(h=>[h.key,h]));
+function htOf(src,p){const out=new Set(Array.isArray(src.hashtags)?src.hashtags.filter(k=>HT[k]):[]);const hay=[p.name,p.loc,p.ko[0],p.ko[2],p.en[0],p.en[2],p.h?p.h.join(' '):''].join(' ').toLowerCase();
+for(const h of HASHTAGS){if(h.cats.includes(p.cat)||h.tags.some(x=>p.tags.includes(x))||h.detect.some(w=>hay.includes(w.toLowerCase())))out.add(h.key)}
+if(/^free/i.test(p.p[1]))out.add('free');return HASHTAGS.map(h=>h.key).filter(k=>out.has(k))}
+PLACES.forEach((src,i)=>{PL[i].ht=htOf(src,PL[i])});
+const STOP=new Set(['good','nice','best','great','place','places','spot','spots','where','the','and','for','with','some','хороший','хорошая','хорошее','хорошие','хорошим','место','места','мест','где','куда','какое','какие','с','в','и','на','для','좋은','곳','장소','추천','어디','好','的','地方','推荐','いい','場所','おすすめ','の']);
+function qtags(q){const ql=' '+q.toLowerCase()+' ';const toks=ql.split(/[\s,.!?;:'"()«»“”#]+/).filter(Boolean);const out=new Set();
+for(const h of HASHTAGS){for(const l of h.label){const w=l.replace('#','').toLowerCase();if(w.length>=2&&ql.includes(w))out.add(h.key)}
+for(const w0 of h.search){const w=w0.toLowerCase();if(/^[a-zЀ-ӿ0-9\- ]+$/.test(w)){if(w.includes(' ')){if(ql.includes(w))out.add(h.key)}else if(w.length>=3&&toks.some(tk=>tk.startsWith(w)))out.add(h.key)}else if(w.length>=2&&ql.includes(w))out.add(h.key)}}
+return HASHTAGS.map(h=>h.key).filter(k=>out.has(k))}
+function searchPlaces(q){const keys=qtags(q);const ql=q.toLowerCase().trim();const words=ql.split(/[\s,.!?;:'"()«»“”#]+/).filter(w=>w.length>=2&&!STOP.has(w));const res=[];
+for(const p of PL){let sc=0;for(const k of keys)if(p.ht.includes(k))sc+=10;const hay=[p.name,p.loc,p.area[0],p.area[1],...p.ko,...p.en,...(CITY[p.c]||[])].join(' ').toLowerCase();if(ql.length>=2&&hay.includes(ql))sc+=8;if(!keys.length)for(const w of words)if(hay.includes(w))sc+=2;if(sc>0)res.push([p,sc])}
+return {keys,list:res}}
+const htl=k=>{const h=HT[k];return h?(h.label[LI]||h.label[0]):'#'+k};
+let SR=null;
 const TOURZ=TOURS.map(x=>({id:x.id,at:x.start,n:[x.name.ko,x.name.en],note:[x.note.ko,x.note.en],ids:x.stops}));
 const SAMPLES=SAMPLE_NOTES.map((s,i)=>({id:'s'+i,pid:s.place,text:{ko:s.ko,en:s.en},ts:Date.UTC(2026,8,10+i*3),sample:true,tags:[]}));
 
@@ -76,8 +91,10 @@ document.documentElement.lang=S.lang;document.title=S.lang==='ko'?'골목 · off
 function render(){shell();const v=view();const m=document.getElementById('main');m.innerHTML=v==='explore'?vExplore():v==='course'?vCourse():v==='write'?vWrite():vMe();if(v==='explore'&&VM==='map')drawMap();if(v==='course'&&CV==='map'){const cm=document.getElementById('cmap');if(cm)pinMap(cm,CCITY,CSTOPS,true)}if(SHEET)renderSheet(true);onb();names()}
 
 /* ---------- explore ---------- */
-function filtered(st){let L=PL.filter(p=>p.c===S.city);if(S.cat!=='all')L=L.filter(p=>p.cat===S.cat);if(S.tag)L=L.filter(p=>p.tags.includes(S.tag));if(Q){const q=Q.toLowerCase();L=L.filter(p=>[p.name,p.loc,p.area[0],p.area[1],...p.ko,...p.en,...p.tags.map(x=>t(x)),t(p.cat)].join(' ').toLowerCase().includes(q))}if(AIIDS)L=AIIDS.map(id=>PM[id]).filter(Boolean);else L.sort((a,b)=>S.sort==='new'?(st[b.id].last-st[a.id].last)||(st[b.id].score-st[a.id].score):st[b.id].score-st[a.id].score);return L}
-function card(p,st){const s=st[p.id];const sv=S.saved.includes(p.id);return `<button class="card glass" data-a="open" data-v="${p.id}">${art(p)}<div class="b"><div class="meta"><span>${esc(pick(p.area))}</span><span>${t(p.cat)}</span><span>${t(p.slot)}</span></div><h3>${esc(p.name)}</h3><div class="one">${esc(txt(p)[0])}</div><div class="meta"><span>${t('score')} ${s.score}</span><span>${t('saved_by',s.saves)}</span>${sv?`<span style="color:var(--acc)">${ic('heart',14)} ${t('saved')}</span>`:''}</div></div></button>`}
+function filtered(st){let L;SR=null;if(Q){SR=searchPlaces(Q);const sc=Object.fromEntries(SR.list.map(([p,v])=>[p.id,v]));L=SR.list.map(x=>x[0]);if(S.cat!=='all')L=L.filter(p=>p.cat===S.cat);if(S.tag)L=L.filter(p=>p.ht.includes(S.tag));L.sort((a,b)=>sc[b.id]-sc[a.id]||st[b.id].score-st[a.id].score);return L}
+L=PL.filter(p=>p.c===S.city);if(S.cat!=='all')L=L.filter(p=>p.cat===S.cat);if(S.tag)L=L.filter(p=>p.ht.includes(S.tag));if(AIIDS)L=AIIDS.map(id=>PM[id]).filter(Boolean);else L.sort((a,b)=>S.sort==='new'?(st[b.id].last-st[a.id].last)||(st[b.id].score-st[a.id].score):st[b.id].score-st[a.id].score);return L}
+function htRow(p){const pri=SR?SR.keys:[];const ks=[...p.ht.filter(k=>pri.includes(k)),...p.ht.filter(k=>!pri.includes(k))].slice(0,4);return `<div class="row" style="gap:6px">${ks.map(k=>`<span class="tg${pri.includes(k)||S.tag===k?' a':''}">${esc(htl(k))}</span>`).join('')}</div>`}
+function card(p,st){const s=st[p.id];const sv=S.saved.includes(p.id);return `<button class="card glass" data-a="open" data-v="${p.id}">${art(p)}<div class="b"><div class="meta">${Q?`<span><b>${esc(cn(p.c))}</b></span>`:''}<span>${esc(pick(p.area))}</span><span>${t(p.cat)}</span><span>${t(p.slot)}</span></div><h3>${esc(p.name)}</h3><div class="one">${esc(txt(p)[0])}</div>${htRow(p)}<div class="meta"><span>${t('score')} ${s.score}</span><span>${t('saved_by',s.saves)}</span>${sv?`<span style="color:var(--acc)">${ic('heart',14)} ${t('saved')}</span>`:''}</div></div></button>`}
 function adCard(i){const a=ADS[i%ADS.length];return `<div class="ad glass"><span class="lab">${t('ad')}</span><b style="font-size:17px">${t(a.k)}</b><span class="mut small">${a.p} · ${t('sample_ad')}</span></div>`}
 function vExplore(){const {st}=stats();const L=filtered(st);const cities=Object.keys(CITY);
 let body='';
@@ -85,17 +102,20 @@ if(!L.length)body=`<div class="glass empty"><p>${t('nores')}</p><button class="b
 else if(VM==='map')body=`<div class="mapwrap"><div class="glass fig" id="fig"><svg id="map"></svg></div><div class="glass">${L.map((p,i)=>row(p,i+1,st)).join('')}</div></div>`;
 else if(VM==='list')body=`<div class="glass">${L.map((p,i)=>row(p,i+1,st)).join('')}</div>`;
 else{const parts=[];L.forEach((p,i)=>{parts.push(card(p,st));if(S.plan.layout!=='map'&&i===4)parts.push(adCard(hash(S.city)))});body=`<div class="grid">${parts.join('')}</div>`}
-return `<section class="hero glass"><div class="txt"><h1>${esc(cn(S.city))}</h1><p class="mut">${t('places_n',PL.filter(p=>p.c===S.city).length)} · ${t('hero_sub')}</p><p style="margin-top:10px;font-weight:600;color:var(--acc)">${t('tag')}</p></div>${skyline(S.city)}</section>
+return `${Q?'':`<section class="hero glass"><div class="txt"><h1>${esc(cn(S.city))}</h1><p class="mut">${t('places_n',PL.filter(p=>p.c===S.city).length)} · ${t('hero_sub')}</p><p style="margin-top:10px;font-weight:600;color:var(--acc)">${t('tag')}</p></div>${skyline(S.city)}</section>`}
 <div class="scrollx">${cities.map(c=>`<button class="chip${c===S.city?' on':''}" data-a="city" data-v="${c}">${esc(cn(c))}</button>`).join('')}</div>
 <form class="search" id="sf"><input id="q" type="search" value="${esc(Q)}" placeholder="${t('search')}" aria-label="${t('search')}"><button type="button" class="btn ai" data-a="aisearch">${ic('spark',16)}${t('askai')}</button></form>
+${SR?`<div class="glass" style="padding:14px 16px;margin-bottom:12px;display:grid;gap:8px"><b>${esc(t('res').replace('{q}',Q))} · ${L.length}</b>${SR.keys.length?`<div class="row"><span class="small mut">${t('matched')}:</span>${SR.keys.map(k=>`<button class="chip sm on" style="cursor:pointer" data-a="tag" data-v="${k}">${esc(htl(k))}</button>`).join('')}</div>`:''}<div><button class="btn gh" data-a="clear">${t('clear')}</button></div></div>`:''}
 ${AIIDS?`<div class="glass" style="padding:14px 16px;margin-bottom:12px;display:grid;gap:8px"><b>${t('ai_found')}</b><span>${esc(AIWHY)}</span><div><button class="btn gh" data-a="clear">${t('clear')}</button></div></div>`:''}
 <div class="scrollx">${['all',...CATS].map(c=>`<button class="chip${S.cat===c?' on':''}" data-a="cat" data-v="${c}">${t(c)}</button>`).join('')}</div>
-<div class="bar"><div class="scrollx" style="padding:0">${TAGS.map(g=>`<button class="chip${S.tag===g?' on':''}" data-a="tag" data-v="${g}">${t(g)}</button>`).join('')}</div>
+<div class="scrollx">${htChips()}</div>
+<div class="bar"><span class="small mut">${Q?esc(t('allc')):''}</span>
 <div class="row"><div class="seg">${['cards','map','list'].map(k=>`<button class="${VM===k?'on':''}" data-a="vm" data-v="${k}">${t(k)}</button>`).join('')}</div><div class="seg">${[['rank','ranked'],['new','newest']].map(([k,l])=>`<button class="${S.sort===k?'on':''}" data-a="sort" data-v="${k}">${t(l)}</button>`).join('')}</div></div></div>
 ${body}<p class="note">${t('fine')}</p>`}
-function row(p,i,st){return `<button class="lrow" data-a="open" data-v="${p.id}"><span class="num">${i}</span><span><b>${esc(p.name)}</b><br><span class="small mut">${esc(pick(p.area))} · ${t(p.cat)} · ${t(p.slot)}</span></span><span class="small mut" style="white-space:nowrap">${t('score')} ${st[p.id].score}</span></button>`}
+function htChips(){const base=Q&&SR?SR.list.map(x=>x[0]):PL.filter(p=>p.c===S.city);const c={};for(const p of base)for(const k of p.ht)c[k]=(c[k]||0)+1;const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(S.tag&&!ks.includes(S.tag))ks.unshift(S.tag);return ks.map(k=>`<button class="chip${S.tag===k?' on':''}" data-a="tag" data-v="${k}">${esc(htl(k))}<span class="small" style="opacity:.7">${c[k]||0}</span></button>`).join('')}
+function row(p,i,st){return `<button class="lrow" data-a="open" data-v="${p.id}"><span class="num">${i}</span><span><b>${esc(p.name)}</b><br><span class="small mut">${Q?esc(cn(p.c))+' · ':''}${esc(pick(p.area))} · ${t(p.cat)} · ${t(p.slot)}</span></span><span class="small mut" style="white-space:nowrap">${t('score')} ${st[p.id].score}</span></button>`}
 const ROS={};
-function drawMap(){const s=document.getElementById('map');if(!s)return;const {st}=stats();pinMap(s,S.city,filtered(st),false)}
+function drawMap(){const s=document.getElementById('map');if(!s)return;const {st}=stats();let L=filtered(st);let c=S.city;if(Q&&L.length){c=L[0].c;L=L.filter(p=>p.c===c)}pinMap(s,c,L,false)}
 function pinMap(s,city,L,route){const R=L.length>14?11:15,FS=L.length>14?11:13;const fit=(vs)=>{if(!vs.length)return [0,100];let lo=Math.min(...vs)-6,hi=Math.max(...vs)+6;if(hi-lo<24){const c=(lo+hi)/2;lo=c-12;hi=c+12}return [lo,hi]};const bx=fit(L.map(p=>p.x)),by=fit(L.map(p=>p.y));
 const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=36,nx=v=>(v-bx[0])/(bx[1]-bx[0]),ny=v=>(v-by[0])/(by[1]-by[0]),X=v=>m+nx(v)*(W-2*m),Y=v=>m+ny(v)*(H-2*m),RX=v=>nx(v)*W,RY=v=>ny(v)*H;const rv=RIVER[city]||[];let d='';rv.forEach((pt,i)=>{const x=RX(pt[0]),y=RY(pt[1]);if(!i)d+=`M${x} ${y}`;else{const pp=rv[i-1];const px=RX(pp[0]),py=RY(pp[1]);d+=` Q${px} ${py} ${(px+x)/2} ${(py+y)/2}`}});if(rv.length){const l=rv[rv.length-1];d+=` T${RX(l[0])} ${RY(l[1])}`}
 let g='';for(let i=1;i<6;i++)g+=`<path d="M${W*i/6} 0V${H}M0 ${H*i/6}H${W}" stroke="var(--ln)" stroke-width="1"/>`;
@@ -115,7 +135,7 @@ const hrs=p.h?pick(p.h):'';
 const lock=hid?`<div class="lock"><b>${t('locked',hid)}</b>${S.plan.unlock==='delay'?`<span class="small mut">${t('delay_note')}</span>`:''}${!S.joined?(S.previews<3?`<button class="btn" data-a="preview" data-v="${id}">${t('preview',3-S.previews)}</button>`:'')+`<button class="btn gh" data-a="join">${t('join')}</button>`:S.plan.unlock==='pass'?`<button class="btn" data-a="pass">${t('pass_buy')}</button>`:`<button class="btn" data-a="unlock" data-v="${id}">${t('unlock')}</button>`}<span class="small mut">${t('bal')}: ${S.joined?S.points:0}P</span></div>`:'';
 const list=vis.map(r=>rv(r,H)).join('')||(!hid?`<p class="mut">${t('no_notes')}</p>`:'');
 return `<div class="shart">${art(p,'')}<button class="x" data-a="close" aria-label="${t('close')}">${ic('x')}</button></div><div class="sh">
-<div style="display:grid;gap:6px"><div class="meta"><span>${esc(cn(p.c))} · ${esc(pick(p.area))}</span><span>${t(p.cat)}</span></div><h2>${esc(p.name)}</h2><span class="mut">${esc(p.loc)}</span><div class="row">${p.tags.map(g=>`<span class="tg">${t(g)}</span>`).join('')}</div>${TOURZ.filter(x=>x.ids.includes(id)).map(x=>`<button class="chip" data-a="tour" data-v="${x.id}" style="justify-self:start">${ic('course',16)}${esc(pick(x.n))}</button>`).join('')}</div>
+<div style="display:grid;gap:6px"><div class="meta"><span>${esc(cn(p.c))} · ${esc(pick(p.area))}</span><span>${t(p.cat)}</span></div><h2>${esc(p.name)}</h2><span class="mut">${esc(p.loc)}</span><div class="row">${p.ht.map(k=>`<button class="chip sm" style="cursor:pointer" data-a="ht" data-v="${k}" data-c="${p.c}">${esc(htl(k))}</button>`).join('')}</div>${TOURZ.filter(x=>x.ids.includes(id)).map(x=>`<button class="chip" data-a="tour" data-v="${x.id}" style="justify-self:start">${ic('course',16)}${esc(pick(x.n))}</button>`).join('')}</div>
 <div class="row"><button class="btn${sv?'':' gh'}" data-a="save" data-v="${id}">${ic(sv?'heart':'heartO',18)}${sv?t('saved'):t('save')}</button><a class="btn gh" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">${t('naver')}</a><a class="btn gh" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${t('google')}</a>${needTr?`<button class="btn gh ai" data-a="trp" data-v="${id}">${tr?t('original'):t('translate')}</button>`:''}</div>
 <div class="qa"><div class="q w"><b>${t('what')}</b>${esc(show[0])}</div><div class="q"><b>${t('how')}</b>${esc(show[1])}</div><div class="q"><b>${t('when')}</b>${t('best')}: ${t(p.slot)}${hrs?`<br>${esc(hrs)}`:''}</div><div class="q"><b>${t('cost')}</b>${esc(pick(p.p))}<br>~${p.dur} ${t('min')}</div><div class="q w"><b>${t('tip')}</b>${esc(show[2])}</div></div>
 <div class="box"><h3>${t('reviews')}</h3>${list}${lock}</div>
@@ -216,6 +236,7 @@ if(a==='close'){closeSheet();return}
 if(a==='city'){S.city=v;AIIDS=null;save();render();return}
 if(a==='cat'){S.cat=v;AIIDS=null;save();render();return}
 if(a==='tag'){S.tag=S.tag===v?'':v;AIIDS=null;save();render();return}
+if(a==='ht'){S.tag=v;S.city=b.dataset.c||S.city;Q='';AIIDS=null;save();closeSheet();if(view()!=='explore')location.hash='explore';render();window.scrollTo(0,0);return}
 if(a==='vm'){VM=v;render();return}
 if(a==='sort'){S.sort=v;save();render();return}
 if(a==='clear'){Q='';AIIDS=null;S.cat='all';S.tag='';save();render();return}
@@ -248,7 +269,7 @@ if(a==='trp'){trPlace(v);return}
 if(a==='trr'){trRev(v);return}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='sf'){Q=document.getElementById('q').value.trim();AIIDS=null;render();return}if(f.id==='wf'){submitWrite();return}if(f.id==='askf'){const q=document.getElementById('askq').value.trim();if(q&&AI)ask(f.dataset.v,q)}});
-document.addEventListener('input',e=>{if(e.target.id==='q'&&!e.target.value){Q='';AIIDS=null;render();const q=document.getElementById('q');if(q)q.focus()}});
+let qt;document.addEventListener('input',e=>{if(e.target.id!=='q'||e.isComposing)return;const v=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{Q=v.trim();AIIDS=null;render();const q=document.getElementById('q');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(x){}}},v?350:0)});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='wc'){WC=e.target.value;WP=null;render()}else if(id==='wp'){WP=e.target.value;document.getElementById('wnew').classList.toggle('hide',WP!=='new')}else if(id==='home'){S.home=e.target.value;save();if(DB&&UID&&REM.rev[UID]){const items=REM.rev[UID].items||[];pushDoc('reviews/'+UID,{home:S.home,items})}render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)closeSheet()});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});

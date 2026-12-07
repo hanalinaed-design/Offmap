@@ -27,6 +27,8 @@ Hidden local places, no ads. Plan your trip in 10 minutes.
 3. `id`를 새 이름으로 바꾸고 내용 수정 (파일 맨 위에 각 항목 설명이 있어요).
 4. **Commit changes** → 1~2분 뒤 사이트에 반영.
 
+해시태그와 검색어는 `js/tags.js`에 있어요. 장소에 해시태그가 자동으로 붙고(카테고리·태그·설명 속 단어), 직접 붙이려면 장소에 `hashtags: ["view", "photo"]`를 넣으면 돼요. 검색어("좋은 풍경", "хороший пейзаж", "风景" 등)를 더 알아듣게 하려면 해당 해시태그의 `search` 목록에 단어를 추가하세요.
+
 문구를 바꾸려면 `js/i18n.js`에서 같은 방법으로 고치면 돼요. 순서는 항상 `[English, 한국어, 中文, 日本語, Русский]`.
 
 ## 사이트 공개하기 (GitHub Pages, 무료)
@@ -73,6 +75,7 @@ supabase functions deploy ai
 ## По-русски коротко
 
 - **Места:** правьте `js/places.js` прямо на GitHub (карандаш → изменить → Commit). Сайт обновится сам через 1–2 минуты.
+- **Хэштеги и умный поиск:** `js/tags.js`. Чтобы поиск понимал новое слово (например «пейзаж»), добавьте его в `search` нужного хэштега; вручную хэштеги месту — `hashtags: ["view"]` в `places.js`.
 - **Тексты на 5 языках:** `js/i18n.js`, порядок всегда `[EN, KO, ZH, JA, RU]`.
 - **Публикация:** Settings → Pages → Deploy from a branch → `main` / root.
 - **Вход через Google и общие отзывы:** создать проект Supabase, выполнить `supabase/schema.sql`, включить Google в Authentication, вставить URL и anon key в `js/config.js`.
