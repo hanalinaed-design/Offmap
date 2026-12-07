@@ -289,9 +289,9 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:13px;color:var(--mut)}
 .itin{list-style:none;margin:0;padding:4px 0 12px;position:relative}
 .itin li{position:relative}
 .itin li:not(:last-child)::after{content:"";position:absolute;left:calc(16px + 3.4em + 11px);top:40px;bottom:-14px;width:2px;background:var(--line)}
-.itin button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:3.4em 22px 56px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:10px 16px;cursor:pointer}
-.itin button:hover{background:var(--fill)}
-.itin button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.itin button[data-a=open]{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:3.4em 22px 56px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:10px 16px;cursor:pointer}
+.itin button[data-a=open]:hover{background:var(--fill)}
+.itin button[data-a=open]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .itin .tm{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
 .itin .dot{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:11px;font-weight:800}
 .itin .nm{display:grid;gap:2px}
@@ -369,3 +369,43 @@ body:not(.v-explore) main{padding-top:8px}
 .frow.file{cursor:pointer;justify-content:space-between}
 .fbtn{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:32px;line-height:32px;padding:0 12px;border-radius:8px;background:var(--fill);font-size:13px;font-weight:600}
 .fbtn.on{background:var(--acc);color:var(--on)}
+
+/* trip: choose where and how long, then a short plan */
+.tabs{grid-template-columns:repeat(5,1fr)}
+.pg.trip{max-width:680px}
+.ib.back svg{transform:rotate(180deg)}
+.ib.back{margin:0 4px 0 -10px}
+.tq{display:grid;gap:12px;padding:20px 16px 8px}
+.tq h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.tq p{font-size:15px}
+.pickrow{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.pickrow:hover{background:var(--fill)}
+.pickrow>span:first-child{flex:1;display:grid;gap:2px}
+.pickrow b{font-size:18px}
+.pickrow .cnt{font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.pickrow svg{color:var(--mut)}
+.pickrow.on b{color:var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:grid;place-items:center;gap:2px;min-height:60px;padding:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.opt span{font-size:12px;font-weight:500;color:var(--mut)}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--paper));color:var(--acc)}
+.tgl{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.tgl.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.stick{position:sticky;bottom:calc(60px + env(safe-area-inset-bottom));padding-top:16px;padding-bottom:8px;background:linear-gradient(transparent,var(--paper) 30%)}
+@media(min-width:960px){.stick{bottom:0}}
+.tsum{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.tsum span{height:28px;line-height:28px;padding:0 10px;border-radius:14px;background:var(--fill);font-size:13px;font-weight:600}
+.itin.plan li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.itin.plan li:not(:last-child)::after{top:44px}
+.itin.plan .swap{flex:none;margin-right:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:36px;min-width:36px;justify-content:center;padding:0 8px;border-radius:8px;border:0;background:var(--fill);font-size:12px;font-weight:700;color:var(--mut);cursor:pointer}
+.itin.plan .swap:hover{color:var(--ink)}
+.itin.plan button[data-a=open]{grid-template-columns:3.4em 22px 56px minmax(0,1fr) 0;padding-right:8px}
+.itin.plan .chev{display:none}
+.why{font-size:12px;font-weight:700;color:var(--acc)}
+.seeall{display:inline-flex;align-items:center;gap:4px;padding:20px 0}
+.itin.plan .swap span{display:none}
+@media(min-width:600px){.itin.plan .swap span{display:inline}.itin.plan .swap{padding:0 12px}}
+.itin.plan .cost{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itin.plan .th{width:48px;height:48px}
+.itin.plan button[data-a=open]{grid-template-columns:3.2em 22px 48px minmax(0,1fr) 0;gap:8px}
+.itin.plan li:not(:last-child)::after{left:calc(16px + 3.2em + 8px + 10px)}

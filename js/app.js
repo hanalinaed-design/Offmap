@@ -37,10 +37,11 @@ const TOURZ=TOURS.map(x=>({id:x.id,at:x.start,n:[x.name.ko,x.name.en],note:[x.no
 const SAMPLES=SAMPLE_NOTES.map((s,i)=>({id:'s'+i,pid:s.place,text:{ko:s.ko,en:s.en},ts:Date.UTC(2026,8,10+i*3),sample:true,tags:[]}));
 
 const KEY='golmok.v2';
-const DEF={lang:null,onb:false,joined:false,name:'',home:'',points:0,hist:[],unlocked:{},saved:[],helped:[],previews:0,plan:{layout:'feed',unlock:'points'},pass:0,mine:[],city:'seoul',cat:'all',tag:'',sort:'rank'};
+const DEF={lang:null,onb:false,joined:false,name:'',home:'',points:0,hist:[],unlocked:{},saved:[],helped:[],previews:0,plan:{layout:'grid',unlock:'points'},pass:0,mine:[],city:'seoul',cat:'all',tag:'',sort:'rank'};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 if(!S.lang){const n=(navigator.language||'en').slice(0,2);S.lang=LANGS.includes(n)?n:'en'}
+if((S.uiv||0)<2){S.plan=Object.assign({},S.plan,{layout:'grid'});S.uiv=2}
 let LI=LANGS.indexOf(S.lang);
 const t=(k,n)=>{const r=T[k];let s=r?(r[LI]||r[0]):k;return n!=null?s.replace('{n}',n):s};
 const cn=c=>{const a=CITY[c];return a?(a[LI]||a[0]):String(c||'')};
@@ -99,7 +100,8 @@ return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid s
 function media(p,w,eager,dark){const a=mapcover(p,dark);if(!p.photo)return a;return a+`<img class="ph" src="${esc(imgURL(p.photo.file,w||900))}" alt="" ${eager?'':'loading="lazy"'} decoding="async" onerror="this.remove()">`}
 function credit(p){if(!p.photo)return '';return `<a class="credit" href="${esc(fileURL(p.photo.file))}" target="_blank" rel="noopener">${t('photo_src')}${p.photo.near?' · '+t('near'):''}</a>`}
 const ICON={
-explore:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+explore:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+trip:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 course:'<path d="M7 20c-2.2 0-3-1.6-3-3s1-2.6 3-3h9c2 0 3-1.3 3-3s-1-3-3-3H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/>',
 write:'<rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 me:'<circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c1.2-3.6 3.9-5.4 7.2-5.4s6 1.8 7.2 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
@@ -117,6 +119,7 @@ down:'<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.
 list:'<path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="4.6" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.6" cy="12" r="1.3" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.3" fill="currentColor"/>',
 gear:'<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
 chev:'<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+swap:'<path d="M4.5 9.5A7.5 7.5 0 0 1 18 6.5l1.5 1.5M19.5 4v4h-4M19.5 14.5A7.5 7.5 0 0 1 6 17.5L4.5 16M4.5 20v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 clock:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 spark:'<path d="M12 3.5c.7 4.4 2.2 6.4 7 8.5-4.8 2.1-6.3 4.1-7 8.5-.7-4.4-2.2-6.4-7-8.5 4.8-2.1 6.3-4.1 7-8.5z" fill="currentColor"/>'};
 const ic=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -125,19 +128,19 @@ const GLOGO='';
 const LOGO=`<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="currentColor"/><path d="M14 22s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" fill="var(--paper)"/><circle cx="14" cy="12" r="2.2" fill="currentColor"/></svg>`;
 
 /* ---------- shell ---------- */
-const VIEWS=['explore','course','write','me'];
-const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'explore'};
+const VIEWS=['trip','explore','course','write','me'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'trip'};
 function shell(){
 const v=view();const nav=VIEWS.map(k=>`<button class="tab${v===k?' on':''}" data-a="go" data-v="${k}" aria-label="${t(k)}">${ic(k,24)}<span>${t(k)}</span></button>`).join('');
 const pts=`<button class="pill" data-a="go" data-v="me" aria-label="${t('bal')}">${S.joined?S.points:0}P</button>`;
 document.getElementById('tabs').innerHTML=nav;
-document.getElementById('top').innerHTML=`<a class="logo" href="#explore">${LOGO}${BR()}</a><span class="sp"></span>${pts}<button class="pill" data-a="langs">${S.lang.toUpperCase()}</button>`;
-document.getElementById('side').innerHTML=`<a class="logo" href="#explore">${LOGO}${BR()}</a><nav class="snav">${nav}</nav><div class="foot">${pts}<div class="row">${LANGS.map(l=>`<button class="chip xs${l===S.lang?' on':''}" data-a="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="small mut">${DB&&UID?t('sync_on'):t('sync_off')}</span></div>`;
+document.getElementById('top').innerHTML=`<a class="logo" href="#trip">${LOGO}${BR()}</a><span class="sp"></span>${pts}<button class="pill" data-a="langs">${S.lang.toUpperCase()}</button>`;
+document.getElementById('side').innerHTML=`<a class="logo" href="#trip">${LOGO}${BR()}</a><nav class="snav">${nav}</nav><div class="foot">${pts}<div class="row">${LANGS.map(l=>`<button class="chip xs${l===S.lang?' on':''}" data-a="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="small mut">${DB&&UID?t('sync_on'):t('sync_off')}</span></div>`;
 document.documentElement.lang=S.lang;document.title=S.lang==='ko'?'잉나맵 · IngNaMap':'IngNaMap';
 document.body.className=(AI?'has-ai ':'')+'v-'+v+(v==='explore'?' vm-'+(Q?'grid':VM):'');
 }
 function render(){const f=document.getElementById('feed');const keep=f?f.scrollTop:0;const ws=window.scrollY;
-shell();const v=view();const m=document.getElementById('main');m.innerHTML=v==='explore'?vExplore():v==='course'?vCourse():v==='write'?vWrite():vMe();
+shell();const v=view();const m=document.getElementById('main');m.innerHTML=v==='trip'?vTrip():v==='explore'?vExplore():v==='course'?vCourse():v==='write'?vWrite():vMe();
 if(v==='explore'){const nf=document.getElementById('feed');if(nf&&keep)nf.scrollTop=keep;if(VM==='map'&&!Q)drawMap();watchFeed();if(!Q&&VM!=='feed')window.scrollTo(0,ws)}
 if(v==='course'&&CV==='map'){const cm=document.getElementById('cmap');if(cm)pinMap(cm,CCITY,CSTOPS,true)}
 if(SHEET)renderSheet(true);onb();names()}
@@ -216,6 +219,69 @@ function sReport(id){return `<div class="sh" style="padding-top:20px"><div class
 function sBuy(){return `<div class="sh" style="padding-top:20px"><div class="row" style="justify-content:space-between"><h2>${t('buy')}</h2><button class="x" style="position:static" data-a="close" aria-label="${t('close')}">${ic('x')}</button></div><div class="pk">${[[30,'₩3,000'],[100,'₩9,900']].map(([n,p])=>`<button data-a="pay" data-v="${n}"><b>${n}P</b><span>${p}</span></button>`).join('')}</div><p class="small mut">${t('test')}</p></div>`}
 function sLang(){return `<div class="sh" style="padding-top:20px"><div class="row" style="justify-content:space-between"><h2>${t('lang')}</h2><button class="x" style="position:static" data-a="close" aria-label="${t('close')}">${ic('x')}</button></div>${LANGS.map(l=>`<button class="btn${l===S.lang?'':' gh'}" data-a="lang" data-v="${l}" style="justify-content:flex-start">${LNAME[l]}</button>`).join('')}</div>`}
 
+/* ---------- trip: where → how long → what matters → a short plan ---------- */
+const COUNTRIES=[
+['kr',['Korea','한국','韩国','韓国','Корея'],['seoul']],
+['jp',['Japan','일본','日本','日本','Япония'],['tokyo','nagoya']],
+['tw',['Taiwan','대만','台湾','台湾','Тайвань'],['taipei']],
+['th',['Thailand','태국','泰国','タイ','Таиланд'],['bangkok','phuket']],
+['vn',['Vietnam','베트남','越南','ベトナム','Вьетнам'],['hanoi','hcmc']],
+['id',['Indonesia','인도네시아','印度尼西亚','インドネシア','Индонезия'],['bali']],
+['cn',['China','중국','中国','中国','Китай'],['shanghai','beijing']],
+['za',['South Africa','남아프리카공화국','南非','南アフリカ','ЮАР'],['capetown']]];
+const CO=Object.fromEntries(COUNTRIES.map(([k,n,c])=>[k,{n,c}]));
+const coName=k=>CO[k]?(CO[k].n[LI]||CO[k].n[0]):'';
+const coOf=city=>(COUNTRIES.find(x=>x[2].includes(city))||[])[0];
+const BUDGET={short:180,half:300,day:600};
+const WHEN={morning:570,afternoon:780,evening:1050};
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+let TW=null;
+function tripPlan(tr,st){const start=WHEN[tr.when]||570,end=start+BUDGET[tr.time];
+const sA=p=>toMin(SLOT_T[p.slot]),sB=p=>{const i=SLOTS.indexOf(p.slot);return i<SLOTS.length-1?toMin(SLOT_T[SLOTS[i+1]]):1560};
+const likes=tr.likes||[],skip=tr.skip||[];
+const match=p=>likes.filter(k=>p.ht.includes(k));
+const sched=L=>{L=L.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||a.x-b.x);let cur=start,ok=true;const out=L.map(p=>{const at=Math.max(cur,sA(p)-30);if(at+Math.min(p.dur,60)>sB(p)+30)ok=false;cur=at+p.dur+25;return {p,at}});return {out,fin:cur-25,ok:ok&&cur-25<=end}};
+let pool=PL.filter(p=>p.c===tr.city&&!skip.includes(p.id)&&sA(p)<end&&sB(p)>start);
+const base=p=>st[p.id].score+match(p).length*8;
+pool.sort((a,b)=>base(b)-base(a));
+const chosen=[];
+while(chosen.length<6){let best=null,bv=-1e9;const needMatch=likes.length&&chosen.length>=2;
+for(const p of pool){if(chosen.includes(p))continue;if(!sched(chosen.concat([p])).ok)continue;
+if(needMatch&&!match(p).length&&pool.some(q=>!chosen.includes(q)&&match(q).length&&sched(chosen.concat([q])).ok))continue;
+const last=chosen[chosen.length-1];const d=last?Math.hypot(p.x-last.x,p.y-last.y):0;const v=base(p)-d*0.12;if(v>bv){bv=v;best=p}}
+if(!best)break;chosen.push(best)}
+const r=sched(chosen);const stops=r.out.map(x=>({p:x.p,tm:hm(x.at),m:match(x.p)}));
+const rest=pool.filter(p=>!chosen.includes(p)).slice(0,4);
+return {stops,start:r.out.length?r.out[0].at:start,finish:r.fin,rest}}
+function vTrip(){if(TW||!S.trip){if(!TW)TW={step:1,likes:[],time:'half',when:'afternoon'};return tripWizard()}return tripResult()}
+function tripWizard(){const w=TW;
+if(w.step===1)return `<div class="pg trip"><header class="pghead"><h1>${t('trip')}</h1>${S.trip?`<span class="sp"></span><button class="lnk" data-a="tcancel">${t('close')}</button>`:''}</header>
+<div class="tq"><h2>${t('q_where')}</h2><p class="mut">${t('q_where_s')}</p></div>
+<div class="list">${COUNTRIES.map(([k,n,cs])=>{const cnt=PL.filter(p=>cs.includes(p.c)).length;return `<button class="pickrow${w.country===k?' on':''}" data-a="tc" data-v="${k}"><span><b>${esc(coName(k))}</b><span class="small mut">${cs.map(c=>esc(cn(c))).join(' · ')}</span></span><span class="cnt">${cnt}</span>${ic('chev',16)}</button>`}).join('')}</div></div>`;
+if(w.step===2)return `<div class="pg trip"><header class="pghead"><button class="ib back" data-a="tback" aria-label="${t('back')}">${ic('chev',20)}</button><h1>${esc(coName(w.country))}</h1></header>
+<div class="tq"><h2>${t('q_city')}</h2></div>
+<div class="list">${CO[w.country].c.map(c=>`<button class="pickrow${w.city===c?' on':''}" data-a="tcity" data-v="${c}"><span><b>${esc(cn(c))}</b></span><span class="cnt">${PL.filter(p=>p.c===c).length}</span>${ic('chev',16)}</button>`).join('')}</div></div>`;
+const cnt={};for(const p of PL.filter(p=>p.c===w.city))for(const k of p.ht)cnt[k]=(cnt[k]||0)+1;const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,14);
+return `<div class="pg trip"><header class="pghead"><button class="ib back" data-a="tback" aria-label="${t('back')}">${ic('chev',20)}</button><h1>${esc(cn(w.city))}</h1><span class="sp"></span><span class="small mut">${esc(coName(w.country))}</span></header>
+<div class="tq"><h2>${t('q_time')}</h2><div class="opts">${['short','half','day'].map(k=>`<button class="opt${w.time===k?' on':''}" data-a="ttime" data-v="${k}">${t('t_'+k)}</button>`).join('')}</div></div>
+<div class="tq"><h2>${t('q_when')}</h2><div class="opts">${['morning','afternoon','evening'].map(k=>`<button class="opt${w.when===k?' on':''}" data-a="twhen" data-v="${k}">${t('w_'+k)}<span>${hm(WHEN[k])}</span></button>`).join('')}</div></div>
+<div class="tq"><h2>${t('q_like')}</h2><div class="toggles">${ks.map(k=>`<button class="tgl${w.likes.includes(k)?' on':''}" data-a="tlike" data-v="${k}" aria-pressed="${w.likes.includes(k)}">${esc(htl(k))}</button>`).join('')}</div></div>
+<div class="pad stick"><button class="btn wide" data-a="tgo">${t('show_plan')}</button></div></div>`}
+function tripResult(){const tr=S.trip;const {st}=stats();const P=tripPlan(tr,st);const all=PL.filter(p=>p.c===tr.city).length;
+const sum=`<div class="tsum"><span>${t('t_'+tr.time)}</span><span>${t('w_'+tr.when)}</span>${(tr.likes||[]).map(k=>`<span>${esc(htl(k))}</span>`).join('')}</div>`;
+if(!P.stops.length)return `<div class="pg trip"><header class="pghead"><h1>${esc(cn(tr.city))}</h1><span class="sp"></span><button class="lnk acc" data-a="tedit">${t('change')}</button></header>${sum}<div class="empty"><p class="mut">${t('no_fit')}</p><button class="btn" data-a="tedit">${t('change')}</button></div></div>`;
+const c=tr.city;const S0=P.stops;
+const route=S0.length>1?`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(S0[0].p.loc+' '+cn(c))}&destination=${encodeURIComponent(S0[S0.length-1].p.loc+' '+cn(c))}${S0.length>2?'&waypoints='+encodeURIComponent(S0.slice(1,-1).map(s=>s.p.loc+' '+cn(c)).join('|')):''}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(S0[0].p.loc+' '+cn(c))}`;
+const allIn=S0.every(s=>S.saved.includes(s.p.id));
+return `<div class="pg trip"><header class="pghead"><h1>${esc(cn(c))}</h1><span class="sp"></span><button class="lnk acc" data-a="tedit">${t('change')}</button></header>
+${sum}
+<div class="dayhead"><h2>${t('plan_for')}</h2><span class="mut small">${hm(P.start)}–${hm(P.finish)} · ${t('plan_sum',S0.length)} · ${t('incl_move')}</span></div>
+<ol class="itin plan">${S0.map((s,i)=>{const cost=pick(s.p.p);return `<li><button data-a="open" data-v="${s.p.id}"><span class="tm">${s.tm}</span><span class="dot">${i+1}</span><span class="th">${media(s.p,160)}</span><span class="nm"><b>${esc(s.p.name)}</b><span class="small mut">${esc(pick(s.p.area))} · ~${s.p.dur} ${t('min')}</span><span class="small mut cost">${esc(cost)}</span>${s.m.length?`<span class="why">${s.m.map(k=>esc(htl(k))).join(' ')}</span>`:''}</span><span class="chev">${ic('chev',16)}</span></button><button class="swap" data-a="tswap" data-v="${s.p.id}" aria-label="${t('swap')}: ${esc(s.p.name)}" title="${t('swap')}">${ic('swap',18)}<span>${t('swap')}</span></button></li>`}).join('')}</ol>
+<div class="pad acts"><button class="btn wide" data-a="tsave"${allIn?' disabled':''}>${ic(allIn?'heart':'heartO',18)}${allIn?t('plan_saved'):t('save_plan')}</button><a class="btn gh wide" href="${route}" target="_blank" rel="noopener">${ic('pin',18)}${t('c_route')}</a></div>
+${P.rest.length?`<h2 class="sec">${t('also')}</h2><div class="list">${P.rest.map(p=>`<div class="li" data-a="open" data-v="${p.id}" role="button" tabindex="0"><span class="th">${media(p,160)}</span><div><b>${esc(p.name)}</b><span class="small mut">${esc(pick(p.area))} · ~${p.dur} ${t('min')} · ${t(p.slot)}</span></div></div>`).join('')}</div>`:''}
+<div class="pad"><button class="lnk acc seeall" data-a="tall">${t('see_all',all)} ${ic('chev',14)}</button></div></div>`}
+
 /* ---------- write ---------- */
 let WC=null,WP=null;
 function vWrite(){const c=WC||S.city;const L=PL.filter(p=>p.c===c);const wp=WP||(L[0]&&L[0].id);const mine=myNotes();const cur=PM[wp];
@@ -248,7 +314,7 @@ const sw=`<div class="vmsw" role="tablist">${[['sched','list'],['map','map']].ma
 const src=`<nav class="tabrow scrollx"><button class="tx${!tour?' on':''}" data-a="csrc" data-v="saved">${t('mysaves')} <span class="mut">${saved.length}</span></button>${TOURZ.map(x=>`<button class="tx${tour&&tour.id===x.id?' on':''}" data-a="csrc" data-v="${x.id}">${esc(pick(x.n))}</button>`).join('')}</nav>`;
 let c,stops,ai=null,sub,cityrow='';
 if(tour){c='seoul';let [h,m]=tour.at.split(':').map(Number),at=h*60+m;stops=tour.ids.map(id=>PM[id]).filter(Boolean).map(p=>{const tm=String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0');at+=p.dur+15;return {p,tm}});sub=`${t('tour_l')} · ${esc(pick(tour.note))}`}
-else{if(!saved.length)return `<div class="pg"><header class="pghead"><h1>${t('course')}</h1></header>${src}<div class="empty">${ic('heartO',40)}<h2>${t('c_t')}</h2><p class="mut">${t('c_empty')}</p><a class="btn" href="#explore">${t('explore')}</a></div>${ads()}</div>`;
+else{if(!saved.length)return `<div class="pg"><header class="pghead"><h1>${t('course')}</h1></header>${src}<div class="empty">${ic('heartO',40)}<h2>${t('c_t')}</h2><p class="mut">${t('c_empty')}</p><a class="btn" href="#trip">${t('show_plan')}</a></div>${ads()}</div>`;
 c=cities.includes(CC)?CC:cities[0];const L=saved.filter(p=>p.c===c);ai=AIC[c+':'+S.lang];
 if(ai)stops=ai.stops.map(s=>({p:PM[s.id],tm:s.time,note:s.note})).filter(s=>s.p&&s.p.c===c);
 else{L.sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||a.x-b.x);let mins=0;stops=L.map(p=>{let [h,m]=SLOT_T[p.slot].split(':').map(Number);let at=h*60+m;if(at<mins)at=mins;mins=at+p.dur+30;return {p,tm:String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0')}})}
@@ -321,6 +387,19 @@ function toggleSave(v){const i=S.saved.indexOf(v);if(i<0)S.saved.push(v);else S.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(drag.moved&&b.closest('.scrollx')){e.preventDefault();return}
 if(a==='go'){e.preventDefault();location.hash=v;return}
+if(a==='tc'){TW.country=v;const cs=CO[v].c;if(cs.length===1){TW.city=cs[0];TW.step=3}else TW.step=2;TW.likes=[];render();window.scrollTo(0,0);return}
+if(a==='tcity'){TW.city=v;TW.step=3;TW.likes=[];render();window.scrollTo(0,0);return}
+if(a==='tback'){TW.step=TW.step===3&&CO[TW.country].c.length>1?2:1;render();return}
+if(a==='tcancel'){TW=null;render();return}
+if(a==='ttime'){TW.time=v;render();return}
+if(a==='twhen'){TW.when=v;render();return}
+if(a==='tlike'){const i=TW.likes.indexOf(v);if(i>=0)TW.likes.splice(i,1);else{if(TW.likes.length>=3)TW.likes.shift();TW.likes.push(v)}render();return}
+if(a==='tgo'){S.trip={country:TW.country,city:TW.city,time:TW.time,when:TW.when,likes:TW.likes.slice(),skip:[]};S.city=TW.city;S.cat='all';S.tag='';TW=null;save();render();window.scrollTo(0,0);return}
+if(a==='tedit'){TW=Object.assign({},S.trip,{step:3,likes:(S.trip.likes||[]).slice()});render();window.scrollTo(0,0);return}
+if(a==='tswap'){S.trip.skip=(S.trip.skip||[]).concat([v]);save();render();return}
+if(a==='tsave'){const {st}=stats();const P=tripPlan(S.trip,st);for(const x of P.stops)if(!S.saved.includes(x.p.id))S.saved.push(x.p.id);save();if(DB&&UID){REM.save[UID]={pids:S.saved.slice()};pushDoc('saves/'+UID,{pids:S.saved.slice()})}
+AIC[S.trip.city+':'+S.lang]={summary:t('fromtrip'),stops:P.stops.map(x=>({id:x.p.id,time:x.tm,note:''}))};CC=S.trip.city;CSRC='saved';CV='sched';toast(t('plan_saved'));location.hash='course';return}
+if(a==='tall'){S.city=S.trip.city;S.cat='all';S.tag='';Q='';SO=false;save();location.hash='explore';return}
 if(a==='open'){openSheet('place',v);return}
 if(a==='dbl'){const now=Date.now();if(lastTap.id===v&&now-lastTap.t<320){if(!S.saved.includes(v)){toggleSave(v);setSaved(v)}burst(b);lastTap={id:null,t:0}}else lastTap={id:v,t:now};return}
 if(a==='close'){closeSheet();return}
@@ -351,7 +430,7 @@ if(a==='signin'){Backend.signIn();return}
 if(a==='signout'){Backend.signOut();return}
 if(a==='pay'){const n=+v;if(!S.joined)joinNow();addPts(n,'h_buy');toast('+'+n+'P · '+t('test'));closeSheet();render();return}
 if(a==='plan'){const [k,val]=v.split(':');S.plan[k]=val;if(k==='layout')VM=val;save();render();return}
-if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}S=Object.assign({},DEF,{lang:S.lang,hist:[],unlocked:{},saved:[],helped:[],mine:[],plan:{layout:'feed',unlock:'points'}});VM='feed';save();closeSheet();render();return}
+if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}S=Object.assign({},DEF,{lang:S.lang,hist:[],unlocked:{},saved:[],helped:[],mine:[],plan:{layout:'grid',unlock:'points'},trip:null,uiv:2});VM='grid';TW=null;save();closeSheet();render();return}
 if(a==='cc'){CC=v;render();return}
 if(a==='cv'){CV=v;render();return}
 if(a==='mt'){MT=v;render();return}
