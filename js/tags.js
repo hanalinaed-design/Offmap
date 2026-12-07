@@ -1,4 +1,4 @@
-/* Offmap · 골목 — hashtags and the words that find them.
+/* IngNaMap · 잉나맵 — hashtags and the words that find them.
 
    Every place gets hashtags automatically:
      - from its category and value tags (places.js), and

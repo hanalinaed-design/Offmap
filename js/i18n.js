@@ -1,4 +1,4 @@
-/* Offmap · 골목 — interface text in 5 languages.
+/* IngNaMap · 잉나맵 — interface text in 5 languages.
    Each entry is [English, 한국어, 中文, 日本語, Русский].
    To change a label, edit the text in the right position and commit. */
 const LANGS=["en","ko","zh","ja","ru"];
@@ -70,7 +70,7 @@ locked_b:["Not yet","아직 잠김","尚未获得","まだ","Пока нет"],
   delay_note: ["Notes older than 30 days are free","30일 지난 리뷰는 무료","超过30天的评价免费","30日以上前のレビューは無料","Отзывы старше 30 дней бесплатны"],
   no_notes: ["No notes yet. Be the first: +2P.","아직 리뷰가 없어요. 첫 리뷰를 남기면 +2P.","还没有评价。第一个写可得+2P。","まだレビューがありません。最初の投稿で+2P。","Отзывов пока нет. Первый: +2P."],
   sample: ["Sample","예시","示例","サンプル","Пример"],
-  team: ["Offmap team","골목 팀","Offmap团队","Offmapチーム","Команда Offmap"],
+  team: ["IngNaMap team","잉나맵 팀","IngNaMap团队","IngNaMapチーム","Команда IngNaMap"],
   traveler: ["Traveler","여행자","旅行者","旅行者","Путешественник"],
   local: ["Local","현지인","当地人","地元","Местный"],
   receipt: ["Receipt","영수증 인증","已附收据","レシートあり","С чеком"],
@@ -176,7 +176,7 @@ locked_b:["Not yet","아직 잠김","尚未获得","まだ","Пока нет"],
   mysaves: ["My saves","내 저장","我的收藏","保存した場所","Мои сохранённые"],
   tours: ["Team courses","팀 추천 코스","团队推荐路线","チームのおすすめコース","Маршруты команды"],
   saveall: ["Save all to my day","전부 내 코스에 저장","全部加入我的行程","すべて保存","Сохранить все"],
-  tour_l: ["A ready course from the Offmap team","골목 팀이 만든 코스","Offmap团队的现成路线","Offmapチームのコース","Готовый маршрут команды Offmap"],
+  tour_l: ["A ready course from the IngNaMap team","잉나맵 팀이 만든 코스","IngNaMap团队的现成路线","IngNaMapチームのコース","Готовый маршрут команды IngNaMap"],
   sched: ["Schedule","일정","日程","スケジュール","Расписание"],
   order: ["Line shows the visiting order · schematic map","선은 방문 순서예요 · 간략 지도","连线表示游览顺序 · 示意图","線は回る順番です · 簡略地図","Линия показывает порядок · схема"],
   offline: ["Shared notes can't be reached yet. Showing what is on this device.","공유 리뷰에 아직 연결할 수 없어요. 이 기기의 내용을 보여드려요.","暂时无法连接共享评价，显示本设备内容。","共有レビューにまだ接続できません。この端末の内容を表示中。","Общие отзывы пока недоступны, показываем данные устройства."],

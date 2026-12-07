@@ -1,4 +1,4 @@
-/* Offmap · 골목 — settings.
+/* IngNaMap · 잉나맵 — settings.
 
    Leave SUPABASE_URL empty and the site runs in "device mode":
    everything works, but points, saves and notes stay in each visitor's browser.

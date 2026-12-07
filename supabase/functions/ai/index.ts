@@ -1,4 +1,4 @@
-// Offmap · 골목 — AI helper (translation, "ask about this place", day planning).
+// IngNaMap · 잉나맵 — AI helper (translation, "ask about this place", day planning).
 // Deploy:  supabase functions deploy ai
 // Secret:  supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 // Only signed-in visitors can call it.

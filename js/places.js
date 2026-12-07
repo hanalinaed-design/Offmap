@@ -1,4 +1,4 @@
-/* Offmap · 골목 — places, team courses and sample notes.
+/* IngNaMap · 잉나맵 — places, team courses and sample notes.
 
    HOW TO ADD A PLACE: copy one { ... } block in PLACES, give it a new unique id,
    change the fields, and commit. The site updates by itself in about a minute.

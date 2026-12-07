@@ -1,4 +1,4 @@
-/* Offmap · 골목 — connection to Supabase (sign-in, shared data, AI).
+/* IngNaMap · 잉나맵 — connection to Supabase (sign-in, shared data, AI).
    The app talks to three small objects made here:
      DB   – documents stored in the `docs` table (see supabase/schema.sql)
      USER – the signed-in person

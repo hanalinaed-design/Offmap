@@ -1,4 +1,4 @@
-/* Offmap · 골목 — app logic. Data: places.js · hashtags & search words: tags.js · text: i18n.js · settings: config.js */
+/* IngNaMap · 잉나맵 — app logic. Data: places.js · hashtags & search words: tags.js · text: i18n.js · settings: config.js */
 {
 const PL=PLACES.map(p=>({id:p.id,c:p.city,cat:p.category,slot:p.bestTime,area:[p.area.ko,p.area.en],name:p.name,loc:p.localName,x:p.map.x,y:p.map.y,seed:p.curatorScore||0,tags:p.tags||[],dur:p.minutes||60,h:p.hours?[p.hours.ko,p.hours.en]:null,p:[p.cost.ko,p.cost.en],ko:[p.ko.about,p.ko.howToGo,p.ko.tip],en:[p.en.about,p.en.howToGo,p.en.tip],photo:p.photo||null}));
 const PM=Object.fromEntries(PL.map(p=>[p.id,p]));
@@ -120,7 +120,7 @@ chev:'<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2
 clock:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 spark:'<path d="M12 3.5c.7 4.4 2.2 6.4 7 8.5-4.8 2.1-6.3 4.1-7 8.5-.7-4.4-2.2-6.4-7-8.5 4.8-2.1 6.3-4.1 7-8.5z" fill="currentColor"/>'};
 const ic=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-const BR=()=>S.lang==='ko'?`<span class="wm">골목</span><span class="bsub">off map</span>`:`<span class="wm">Offmap</span>`;
+const BR=()=>S.lang==='ko'?`<span class="wm">잉나맵</span><span class="bsub">IngNaMap</span>`:`<span class="wm">IngNaMap</span>`;
 const GLOGO='';
 const LOGO=`<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="currentColor"/><path d="M14 22s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" fill="var(--paper)"/><circle cx="14" cy="12" r="2.2" fill="currentColor"/></svg>`;
 
@@ -133,7 +133,7 @@ const pts=`<button class="pill" data-a="go" data-v="me" aria-label="${t('bal')}"
 document.getElementById('tabs').innerHTML=nav;
 document.getElementById('top').innerHTML=`<a class="logo" href="#explore">${LOGO}${BR()}</a><span class="sp"></span>${pts}<button class="pill" data-a="langs">${S.lang.toUpperCase()}</button>`;
 document.getElementById('side').innerHTML=`<a class="logo" href="#explore">${LOGO}${BR()}</a><nav class="snav">${nav}</nav><div class="foot">${pts}<div class="row">${LANGS.map(l=>`<button class="chip xs${l===S.lang?' on':''}" data-a="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="small mut">${DB&&UID?t('sync_on'):t('sync_off')}</span></div>`;
-document.documentElement.lang=S.lang;document.title=S.lang==='ko'?'골목 · off map':'Offmap';
+document.documentElement.lang=S.lang;document.title=S.lang==='ko'?'잉나맵 · IngNaMap':'IngNaMap';
 document.body.className=(AI?'has-ai ':'')+'v-'+v+(v==='explore'?' vm-'+(Q?'grid':VM):'');
 }
 function render(){const f=document.getElementById('feed');const keep=f?f.scrollTop:0;const ws=window.scrollY;

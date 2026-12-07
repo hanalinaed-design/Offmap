@@ -1,4 +1,4 @@
-# 골목 · Offmap
+# 잉나맵 · IngNaMap
 
 **여행지 연구 걱정 더 이상 NO!!** — 광고 없는 현지인의 숨은 장소. 여행 준비는 10분이면 충분해요.
 Hidden local places, no ads. Plan your trip in 10 minutes.

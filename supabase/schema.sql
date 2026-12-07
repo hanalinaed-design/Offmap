@@ -1,4 +1,4 @@
--- Offmap · 골목 — database for shared notes, saves and points.
+-- IngNaMap · 잉나맵 — database for shared notes, saves and points.
 -- Run once in Supabase → SQL Editor → New query → paste → Run.
 
 create table if not exists public.docs (
